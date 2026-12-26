@@ -1,67 +1,61 @@
-📊 Customer Churn Analysis & Predictive Modeling 🤖
-📝 Project Overview
-This project aims to identify why customers are leaving a subscription-based service and to build a predictive model that identifies at-risk customers before they churn. By combining Descriptive Analytics (Power BI) and Predictive Analytics (Python/Machine Learning), we provide a 360-degree view of customer retention.
+# Who leaves a subscription service, and when
 
-🛠️ Phase 1: Descriptive Analytics (Power BI)
-The first phase focused on visualising historical data to identify trends and key performance indicators (KPIs).
+Task 2 of my Data Science and Analytics internship at Future Interns, January 2026.
 
-1. Data Cleaning & Transformation
-DAX Measures: Created custom measures for Total Customers, Churn Rate (%), and Average User Rating.
+A Power BI report on which customers cancel, and my first machine learning model. The report found something useful. The model did not work well, and working out why taught me more.
 
-Data Binning: Grouped Tenure into categories (e.g., 0-12 months, 1-2 years) and Support Tickets into categories to identify risk thresholds.
+**The data:** a sample dataset of 963 customers with 21 columns. 169 of them had left, a churn rate of **17.55%**.
 
-UI/UX Design: Implemented a dark-themed, glassmorphism-inspired dashboard for high readability.
+## Main finding: newer customers leave most often
 
-2. Key Insights Found
-Churn Rate: The baseline churn rate was identified at 17.55%.
+| Account age | Customers | Left | Churn rate |
+|---|---:|---:|---:|
+| Up to 12 months | 105 | 38 | **36.2%** |
+| 13 to 24 months | 98 | 28 | 28.6% |
+| 25 to 48 months | 221 | 44 | 19.9% |
+| Over 48 months | 539 | 59 | 10.9% |
 
-Main Drivers: Preliminary visuals suggested that customers with low User Ratings and high Support Tickets were significantly more likely to leave.
+The rate falls at every step. If this were a real business, the first year is where I would look first.
 
-Subscription Impact: Premium users showed different churn patterns compared to Basic users, suggesting pricing or feature-fit issues.
+Support tickets point the same way, less strongly: customers with six or more tickets a month churned at 20.3%, against 13.9% for those with two or fewer.
 
-🐍 Phase 2: Machine Learning (Python & Scikit-Learn)
-To move from "what happened" to "what will happen," I built a Random Forest Classifier to predict churn.
+## The model: an 80% score that meant very little
 
-1. Data Preprocessing
-Feature Selection: Dropped non-predictive columns like CustomerID.
+I trained a Random Forest (100 trees) on 770 customers and tested it on the other 193.
 
-Categorical Encoding: Used LabelEncoder to convert text-based data (Gender, Subscription Type, Payment Method) into numerical values for the model.
+| | Result |
+|---|---:|
+| My model's accuracy | 80% |
+| Accuracy of guessing that nobody ever leaves | 79% |
+| Customers who left that the model caught | 3 of 40 |
 
-Data Splitting: Divided the dataset into a Training Set (80%) and a Testing Set (20%) to ensure unbiased evaluation.
+I ran it twice. Filling the blanks with zero took it to 81%, and it still caught 3 of 40.
 
-2. Model Development & Training
-Algorithm: Random Forest Classifier (100 Decision Trees).
+Most customers stay, so a model can look accurate while missing nearly everyone it was built to find. **This one should not be used to decide who to contact.** Its highest risk score for any customer was 59%.
 
-Accuracy: The model achieved a final accuracy of 80%, meaning it correctly predicted the outcome for 4 out of 5 customers in the test set.
+The lesson: work out the simplest possible guess first, and check how many of the real cases a model catches before looking at accuracy.
 
-3. Feature Importance
-Using the model's internal weights, we generated a Feature Importance Chart which scientifically proved the top drivers of churn.
+## What I did
 
-Top Predictor: UserRating (High correlation with churn).
+- **Power BI:** grouped account age and support tickets into bands, and wrote DAX measures such as Total Customers, Churned Customers and Churn Rate %. The report has three pages.
+- **Python:** turned the text columns into numbers, split the data 80/20, trained the model, and exported its predictions for the third page of the report.
 
-Secondary Predictor: SupportTicketsPerMonth (Indicating service friction).
+## Limits
 
-📈 Phase 3: Integration & Final Predictions
-The final step involved taking the "Intelligence" from the Python model and bringing it back into the business environment.
+- 906 of the 963 rows have at least one blank. In the report, blanks were filled in or added to an existing group, so I would not trust its revenue total, or its splits by subscription type, gender, payment method or genre.
+- User rating has almost no link to churn here (correlation 0.002). An earlier version of this README said it was the top predictor. That was wrong.
+- The dataset's original source is not recorded in this repository.
 
-1. Risk Scoring
-Instead of a simple "Yes/No," the model generated a Churn Probability Score (%) for every customer.
+## Files
 
-2. Predictive Dashboarding
-I imported the AI predictions back into Power BI to create a High-Risk Action List:
+| Path | What it is |
+|---|---|
+| `data/Subscription_Service_Churn_Dataset.csv` | The data |
+| `notebook_02/churn_model.ipynb` | The model, step by step |
+| `notebook_02/*.csv` | Its exported predictions |
+| `powerbi/Subscription_Churn_Analysis.pbix` | The report |
+| `visuals/` | Screenshots of the report |
 
-Predictive Measures: Created DAX measures for Average Churn Risk % and High Risk Alert Count.
+**Tools:** Power BI (DAX), Python, pandas, scikit-learn, Matplotlib, Seaborn, Jupyter in VS Code
 
-Business Value: Management can now filter for customers with a >80% risk score and intervene with targeted marketing or support.
-
-🚀 Technical Stack
-Visualisation: Microsoft Power BI (DAX, Power Query).
-
-Programming: Python 3.x.
-
-IDE: VS Code (Jupyter Notebooks).
-
-Libraries: Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn.
-
-💡 Conclusion
-This project demonstrates that while historical data (Power BI) tells us the story of the past, Machine Learning (Python) provides the roadmap for the future. By achieving 80% accuracy as my first machine learning incorporated project, the business can now shift from a reactive to a proactive retention strategy.
+See it with my other data projects: [reilyn-naidoo.vercel.app/projects/data-analytics](https://reilyn-naidoo.vercel.app/projects/data-analytics)
